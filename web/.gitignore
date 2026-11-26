@@ -1,0 +1,6 @@
+# public/images/ 配下はホワイトリスト管理（amulets_4.5 等はデフォルト除外）
+/public/images/*
+!/public/images/cards/
+!/public/images/ghosts/
+!/public/images/icons/
+!/public/images/runes/
