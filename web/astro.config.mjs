@@ -22,6 +22,12 @@ if (process.env.IS_PRD_BUILD === 'true') {
   if (!apiKey || apiKey === 'dummy-api-key-for-local-dev-only') {
     throw new Error('❌ [Build Error] 本番の PUBLIC_FIREBASE_API_KEY が設定されていません。');
   }
+
+  if (process.env.FIRESTORE_EMULATOR_HOST || process.env.FIREBASE_STORAGE_EMULATOR_HOST) {
+    throw new Error(
+      `❌ [Build Error] 本番ビルド(build:prd)中にエミュレータ環境変数が設定されています (FIRESTORE_EMULATOR_HOST="${process.env.FIRESTORE_EMULATOR_HOST || ''}", FIREBASE_STORAGE_EMULATOR_HOST="${process.env.FIREBASE_STORAGE_EMULATOR_HOST || ''}")。解除してから再実行してください。`
+    );
+  }
 }
 
 // https://astro.build/config

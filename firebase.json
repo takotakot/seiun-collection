@@ -17,6 +17,17 @@
       "**/.*",
       "**/node_modules/**"
     ],
+    "headers": [
+      {
+        "source": "/images/**/*.webp",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=604800, stale-while-revalidate=604800"
+          }
+        ]
+      }
+    ],
     "rewrites": [
       {
         "source": "**",

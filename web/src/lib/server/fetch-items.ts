@@ -53,10 +53,23 @@ function isSupportedGeneration(gen: unknown): gen is Generation {
  * Astro ビルド時 (SSG) に Firestore からマスターデータおよび画像プールデータを取得する
  */
 export async function getBuildItemsData(): Promise<BuildItemsResult> {
+  const isPrdBuild = process.env.IS_PRD_BUILD === 'true';
   const fetchDbOnBuild = process.env.FETCH_DB_ON_BUILD;
   if (fetchDbOnBuild === 'false') {
+    if (isPrdBuild) {
+      throw new Error('❌ [Build Error] 本番ビルド (IS_PRD_BUILD=true) では FETCH_DB_ON_BUILD=false を指定できません。');
+    }
     console.log('ℹ️ [Build] FETCH_DB_ON_BUILD=false のため、ビルド時のDBフェッチをスキップします。');
     return getFallbackData();
+  }
+
+  if (
+    isPrdBuild &&
+    (process.env.FIRESTORE_EMULATOR_HOST ||
+      process.env.FIREBASE_STORAGE_EMULATOR_HOST ||
+      process.env.PUBLIC_FIREBASE_USE_EMULATOR === 'true')
+  ) {
+    throw new Error('❌ [Build Error] 本番ビルド (IS_PRD_BUILD=true) 中にエミュレータ環境変数が設定されています。解除してから再実行してください。');
   }
 
   const projectId = process.env.PUBLIC_FIREBASE_PROJECT_ID || 'seiun-collection-prd';
@@ -131,6 +144,10 @@ export async function getBuildItemsData(): Promise<BuildItemsResult> {
       isFromDb: true
     };
   } catch (error) {
+    if (isPrdBuild) {
+      console.error('❌ [Build Error] 本番ビルド時に Firestore からのデータ取得に失敗しました。フォールバックせずビルドを中断します:', error);
+      throw new Error(`本番ビルド時の Firestore データ取得に失敗しました: ${error instanceof Error ? error.message : String(error)}`);
+    }
     console.warn('⚠️ [Build] Firestore からのデータ取得に失敗しました。フォールバックデータを使用します:', error);
     return getFallbackData();
   }
